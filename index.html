@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rift Tiers · Minecraft PvP Leaderboard</title>
+    <link rel="icon" type="image/png" href="rifttiers.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* ---------- all previous styles remain exactly the same ---------- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, system-ui, sans-serif; }
+        body {
+            background: #0a0815; background-image: radial-gradient(circle at 20% 30%, #231f3a 0%, #070512 100%);
+            color: #eee6ff; padding: 1.5rem 2rem; min-height: 100vh; transition: background 0.3s, color 0.3s; display: flex; flex-direction: column;
+        }
+        body.light-theme {
+            background: #f5f0ff; background-image: radial-gradient(circle at 20% 30%, #e0d5ff 0%, #f5f0ff 100%);
+            color: #2a1e4a;
+        }
+        .container { max-width: 1400px; margin: 0 auto; flex: 1; }
+        .top-nav {
+            background: rgba(18, 14, 30, 0.9); backdrop-filter: blur(10px); padding: 1rem 2rem 1.2rem 2rem;
+            border-radius: 60px; border: 2px solid #4f3d82; box-shadow: 0 15px 25px rgba(0, 0, 0, 0.8);
+            margin-bottom: 2rem; display: flex; flex-direction: column; align-items: center; transition: background 0.3s, border-color 0.3s;
+        }
+        body.light-theme .top-nav { background: rgba(245, 240, 255, 0.9); border-color: #9f8ae6; }
+        .logo img { height: 50px; filter: drop-shadow(0 0 18px #be94ff); }
+        .nav-row { display: flex; gap: 2.5rem; align-items: center; flex-wrap: wrap; justify-content: center; margin-top: 0.5rem; }
+        .nav-links { display: flex; gap: 2.2rem; font-weight: 600; align-items: center; }
+        .nav-links a { text-decoration: none; color: #d9c6ff; font-size: 0.95rem; transition: 0.2s; border-bottom: 3px solid transparent; padding-bottom: 4px; }
+        body.light-theme .nav-links a { color: #4a3a7a; }
+        .nav-links a.active, .nav-links a:hover { color: white; border-bottom-color: #c29bff; }
+        body.light-theme .nav-links a.active, body.light-theme .nav-links a:hover { color: #1f0f4a; }
+        .login-btn {
+            background: transparent; border: 2px solid #7a62b0; color: #d9c6ff; border-radius: 40px;
+            padding: 0.3rem 1.2rem; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: 0.2s;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .login-btn:hover { background: #5f4b9a; color: white; border-color: #c29bff; }
+        body.light-theme .login-btn { color: #4a3a7a; border-color: #9f8ae6; }
+        .user-info {
+            display: flex; align-items: center; gap: 10px; background: #2f2858; border-radius: 40px;
+            padding: 0.3rem 1rem; border: 2px solid #9b83e0;
+        }
+        .user-info span { color: #f0e6ff; font-size: 0.85rem; }
+        .user-info button { background: transparent; border: none; color: #ff9999; cursor: pointer; font-size: 1rem; }
+        .theme-toggle {
+            background: transparent; border: 2px solid #7a62b0; color: #d9c6ff; border-radius: 40px;
+            padding: 0.3rem 1rem; font-size: 0.85rem; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 6px;
+        }
+        body.light-theme .theme-toggle { color: #4a3a7a; border-color: #9f8ae6; }
+        .theme-toggle:hover { background: #5f4b9a; color: white; border-color: #c29bff; }
+        .search-section { display: flex; justify-content: center; margin: 1.5rem 0 1.5rem; }
+        .search-wrapper {
+            background: #1d1932; border: 2px solid #65529c; border-radius: 60px; display: flex; align-items: center;
+            padding: 0.1rem 0.1rem 0.1rem 2rem; width: min(500px, 100%); box-shadow: 0 8px 20px #1f124b;
+        }
+        body.light-theme .search-wrapper { background: white; border-color: #9f8ae6; }
+        .search-wrapper i { color: #d2b3ff; font-size: 1.2rem; margin-right: 0.5rem; }
+        .search-wrapper input { background: transparent; border: none; padding: 0.7rem 0.5rem; width: 100%; font-size: 1rem; color: white; outline: none; }
+        body.light-theme .search-wrapper input { color: #2a1e4a; }
+        .search-wrapper input::placeholder { color: #988ac2; font-style: italic; }
+        .search-wrapper button {
+            background: linear-gradient(145deg, #b58aff, #8654df); border: none; color: white; font-weight: bold;
+            padding: 0.7rem 2rem; border-radius: 60px; font-size: 1rem; cursor: pointer; border: 2px solid #e2c0ff; transition: 0.2s;
+        }
+        .search-wrapper button:hover { background: #c69eff; box-shadow: 0 0 20px #caa6ff; }
+        .tabs-row { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin: 2rem 0 1.5rem; }
+        .tab {
+            background: #1a1633; border: 2px solid #5f4d95; color: #e0ceff; font-weight: 700; font-size: 0.9rem;
+            padding: 0.5rem 1.4rem; border-radius: 40px; letter-spacing: 0.5px; cursor: pointer; box-shadow: 0 4px 0 #0f0c22;
+            text-transform: uppercase; transition: 0.1s; display: flex; align-items: center; gap: 6px;
+        }
+        body.light-theme .tab { background: #e8dfff; border-color: #9f8ae6; color: #4a3a7a; box-shadow: 0 4px 0 #b29eff; }
+        .tab.active {
+            background: linear-gradient(145deg, #ba8eff, #8f5ae6); border-color: #f3d7ff; color: white;
+            box-shadow: 0 4px 0 #543a94, 0 0 28px #ccabff;
+        }
+        .tab img { width: 20px; height: 20px; object-fit: contain; filter: drop-shadow(0 2px 2px black); }
+        .modal-small {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: #1e193b; border: 4px solid #7f63c9; border-radius: 40px; padding: 2rem;
+            z-index: 3000; box-shadow: 0 30px 40px black; display: none; flex-direction: column; gap: 1rem; min-width: 300px;
+        }
+        body.light-theme .modal-small { background: #f5f0ff; color: #2a1e4a; }
+        .modal-small.show { display: flex; }
+        .modal-small input { background: #2f2858; border: 2px solid #9b83e0; border-radius: 40px; padding: 0.7rem 1rem; color: white; outline: none; }
+        body.light-theme .modal-small input { background: white; color: #2a1e4a; }
+        .modal-small button {
+            background: linear-gradient(145deg, #b58aff, #8654df); border: none; color: white; font-weight: bold;
+            padding: 0.7rem; border-radius: 40px; cursor: pointer; border: 2px solid #e2c0ff;
+        }
+        .modal-small .close-btn { position: absolute; top: 10px; right: 15px; font-size: 1.5rem; cursor: pointer; color: #bba6ff; }
+        .admin-panel {
+            background: #0f0d22; border: 3px solid #5e4b99; border-radius: 30px; padding: 1.5rem;
+            box-shadow: inset 0 0 20px #030013, 0 20px 30px black; margin-bottom: 1.5rem; display: none;
+        }
+        body.light-theme .admin-panel { background: #f5f0ff; border-color: #9f8ae6; }
+        .admin-panel h2 { margin-bottom: 1rem; color: #dbc3ff; display: flex; align-items: center; gap: 10px; }
+        .admin-section { margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 2px solid #332b57; }
+        .staff-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+        .staff-card {
+            background: rgba(30, 25, 60, 0.7); border-radius: 20px; padding: 1rem; border: 2px solid #5f4d95;
+            backdrop-filter: blur(5px);
+        }
+        .staff-card h3 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+        .staff-card p { font-size: 0.85rem; color: #b7abd6; margin-bottom: 0.3rem; }
+        .staff-card .permissions { margin: 0.5rem 0; display: flex; flex-wrap: wrap; gap: 8px; }
+        .staff-card .permission-tag { background: #2f2858; border-radius: 20px; padding: 0.2rem 0.6rem; font-size: 0.7rem; border: 1px solid #8b72ce; }
+        .staff-card button { background: #ff7b7b; border: none; color: white; border-radius: 40px; padding: 0.3rem 1rem; font-size: 0.8rem; cursor: pointer; margin-right: 5px; }
+        .staff-card .edit-btn { background: #5f4b9a; }
+        .add-staff-form {
+            background: rgba(20, 15, 40, 0.7); border-radius: 20px; padding: 1.5rem; border: 2px solid #5f4d95;
+        }
+        .add-staff-form h3 { margin-bottom: 1rem; }
+        .form-row { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; align-items: center; }
+        .form-row input, .form-row select { background: #221e40; border: 2px solid #6c55aa; border-radius: 40px; padding: 0.5rem 1rem; color: white; outline: none; flex: 1 1 200px; }
+        body.light-theme .form-row input, body.light-theme .form-row select { background: white; color: #2a1e4a; }
+        .permission-checkboxes { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0; }
+        .permission-checkboxes label { display: flex; align-items: center; gap: 5px; background: #2f2858; padding: 0.3rem 1rem; border-radius: 40px; border: 2px solid #8b72ce; }
+        .add-staff-form button { background: linear-gradient(145deg, #b58aff, #8654df); border: none; color: white; font-weight: bold; padding: 0.7rem 2rem; border-radius: 40px; cursor: pointer; }
+        .tier-editor {
+            background: rgba(20, 15, 40, 0.7); border-radius: 20px; padding: 1.5rem; border: 2px solid #5f4d95;
+        }
+        .tier-editor .form-row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+        .tier-editor select, .tier-editor input { background: #221e40; border: 2px solid #6c55aa; border-radius: 40px; padding: 0.5rem 1rem; color: white; outline: none; }
+        body.light-theme .tier-editor select, body.light-theme .tier-editor input { background: white; color: #2a1e4a; }
+        .checkbox-label { display: flex; align-items: center; gap: 5px; color: #d9c6ff; }
+        body.light-theme .checkbox-label { color: #4a3a7a; }
+        .account-settings {
+            background: rgba(20, 15, 40, 0.7); border-radius: 20px; padding: 1.5rem; border: 2px solid #5f4d95; margin-bottom: 2rem;
+        }
+        .account-settings button { background: linear-gradient(145deg, #b58aff, #8654df); border: none; color: white; padding: 0.5rem 1.5rem; border-radius: 40px; cursor: pointer; }
+        /* Improved button styles */
+        .action-btn {
+            border: none; color: white; font-weight: bold; padding: 0.6rem 1.5rem; border-radius: 40px;
+            cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; gap: 8px;
+            font-size: 0.9rem; border: 2px solid transparent; box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        .action-btn i { font-size: 1rem; }
+        .btn-primary { background: linear-gradient(145deg, #b58aff, #8654df); }
+        .btn-primary:hover { background: #c69eff; transform: translateY(-2px); }
+        .btn-success { background: linear-gradient(145deg, #5cb85c, #449d44); }
+        .btn-success:hover { background: #6cc06c; transform: translateY(-2px); }
+        .btn-danger { background: linear-gradient(145deg, #ff7b7b, #cc4f4f); }
+        .btn-danger:hover { background: #ff9999; transform: translateY(-2px); }
+        .table-wrapper {
+            background: #0f0d22; border: 3px solid #5e4b99; border-radius: 30px; padding: 1.5rem 1rem;
+            box-shadow: inset 0 0 20px #030013, 0 20px 30px black; margin-bottom: 1.5rem; overflow: hidden;
+        }
+        body.light-theme .table-wrapper { background: #f5f0ff; border-color: #9f8ae6; }
+        table { width: 100%; border-collapse: collapse; table-layout: auto; white-space: nowrap; }
+        th { text-align: left; padding: 0.8rem 0.4rem; color: #dbc3ff; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 3px solid #6750ab; }
+        body.light-theme th { color: #4a3a7a; border-bottom-color: #9f8ae6; }
+        td { padding: 0.6rem 0.4rem; border-bottom: 2px solid #332b57; font-size: 0.9rem; vertical-align: middle; }
+        body.light-theme td { border-bottom-color: #d4c2ff; }
+        .player-cell { display: flex; align-items: center; gap: 12px; }
+        .skin-avatar { width: 40px; height: 40px; border-radius: 12px; border: 2px solid #c29eff; background: #2e2557; object-fit: cover; image-rendering: pixelated; box-shadow: 0 0 0 2px #221d44; cursor: pointer; }
+        .player-name { font-weight: 700; font-size: 1.1rem; color: white; cursor: pointer; transition: all 0.2s ease; border-bottom: 2px solid transparent; }
+        body.light-theme .player-name { color: #2a1e4a; }
+        .player-name:hover { color: #d4b3ff; text-shadow: 0 0 8px #c29bff; border-bottom-color: #c29bff; }
+        .region-badge { background: #29234b; border-radius: 40px; padding: 0.2rem 1rem; font-weight: 600; border: 2px solid #8b72ce; display: inline-block; font-size: 0.85rem; }
+        body.light-theme .region-badge { background: #d4c2ff; color: #2a1e4a; border-color: #9f8ae6; }
+        .rank-info { background: #222042; border-radius: 40px; padding: 0.3rem 1.2rem; font-weight: 700; border: 2px solid #ab8cff; display: inline-flex; align-items: center; gap: 6px; color: #f7e8ff; font-size: 0.85rem; margin-top: 4px; cursor: help; position: relative; }
+        body.light-theme .rank-info { background: #e8dfff; color: #2a1e4a; border-color: #9f8ae6; }
+        .rank-info[data-tooltip]:hover::after { content: attr(data-tooltip); position: absolute; bottom: 110%; left: 50%; transform: translateX(-50%); background: #1e193b; color: #f7e8ff; padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; white-space: nowrap; border: 2px solid #c29bff; box-shadow: 0 4px 8px black; z-index: 1000; pointer-events: none; line-height: 1.4; }
+        body.light-theme .rank-info[data-tooltip]:hover::after { background: #f5f0ff; color: #2a1e4a; border-color: #9f8ae6; }
+        .rank-icon { width: 20px; height: 20px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 2px 2px black); }
+        .rank-fa-icon { font-size: 1rem; color: #ffd966; filter: drop-shadow(0 2px 2px black); width: 20px; text-align: center; }
+        .rank-position { display: inline-flex; align-items: center; justify-content: center; background: #2f2858; border-radius: 40px; padding: 0.2rem 0.8rem; font-weight: 800; font-size: 0.85rem; border: 2px solid #9b83e0; color: white; min-width: 45px; text-align: center; gap: 4px; }
+        .rank-position.rank-1 { background: linear-gradient(145deg, #ffd966, #ffb347); border-color: #ffea9e; color: #2a1e4a; text-shadow: 0 1px 2px black; }
+        .rank-position.rank-2 { background: linear-gradient(145deg, #c0c0c0, #a0a0a0); border-color: #e0e0e0; color: #1a1a2a; text-shadow: 0 1px 2px black; }
+        .rank-position.rank-3 { background: linear-gradient(145deg, #cd7f32, #b06e2e); border-color: #f0b27a; color: #1a0f0a; text-shadow: 0 1px 2px black; }
+        .rank-position i { font-size: 0.9rem; filter: drop-shadow(0 2px 2px black); }
+        .tier-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .tier-cell { width: 42px; height: 42px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2px; border: 2px solid rgba(255, 255, 255, 0.2); text-shadow: 0 2px 4px black; box-shadow: 0 2px 0 #0f0c22; line-height: 1.2; font-weight: 800; font-size: 0.65rem; transition: 0.2s; position: relative; cursor: help; }
+        .tier-cell.retired { filter: grayscale(0.8) brightness(0.7); opacity: 0.8; border-color: #666; }
+        .tier-cell img { width: 18px; height: 18px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 2px 2px black); margin-bottom: 2px; }
+        .tier-cell[data-tooltip]:hover::after { content: attr(data-tooltip); position: absolute; bottom: 110%; left: 50%; transform: translateX(-50%); background: #1e193b; color: #f7e8ff; padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; white-space: nowrap; border: 2px solid #c29bff; box-shadow: 0 4px 8px black; z-index: 1000; pointer-events: none; line-height: 1.4; }
+        body.light-theme .tier-cell[data-tooltip]:hover::after { background: #f5f0ff; color: #2a1e4a; border-color: #9f8ae6; }
+        .tier-HT1 { background: linear-gradient(145deg, #d77aff, #aa40d0); color: white; border-color: #fad2ff; }
+        .tier-LT1 { background: linear-gradient(145deg, #7f9eff, #4f63cf); color: white; border-color: #c6d2ff; }
+        .tier-HT2 { background: linear-gradient(145deg, #55d0f0, #2a86c0); color: white; border-color: #b5f0ff; }
+        .tier-LT2 { background: linear-gradient(145deg, #62e0b5, #2a9f7a); color: white; border-color: #c2ffe6; }
+        .tier-HT3 { background: linear-gradient(145deg, #f8cf60, #d9a42e); color: #1a142a; border-color: #ffeca6; }
+        .tier-LT3 { background: linear-gradient(145deg, #ff9a6f, #d7622e); color: white; border-color: #ffccb0; }
+        .tier-HT4 { background: linear-gradient(145deg, #d2a28c, #ad6f53); color: white; border-color: #ffd9c7; }
+        .tier-LT4 { background: linear-gradient(145deg, #c29fbd, #886a93); color: white; border-color: #f5d9f0; }
+        .tier-HT5 { background: linear-gradient(145deg, #8a7da0, #615274); color: #ede1ff; border-color: #c2b1df; }
+        .tier-LT5 { background: linear-gradient(145deg, #65607c, #49445b); color: #e0d2ff; border-color: #a694c9; }
+        .tier-Unranked { background: #3a355a; color: #b7abd6; border-color: #6b5d92; text-shadow: none; font-weight: 600; }
+        .total-points { background: #2c2651; border-radius: 40px; padding: 0.3rem 1rem; font-weight: 800; border: 2px solid #d1aeff; display: inline-block; color: white; font-size: 0.85rem; }
+        .gamemode-view {
+            background: #0f0d22; border: 3px solid #5e4b99; border-radius: 30px; padding: 1.5rem 1rem;
+            box-shadow: inset 0 0 20px #030013, 0 20px 30px black; margin-bottom: 1.5rem; display: none;
+        }
+        body.light-theme .gamemode-view { background: #f5f0ff; border-color: #9f8ae6; }
+        .tier-columns { display: flex; gap: 1rem; justify-content: space-between; flex-wrap: wrap; }
+        .tier-column { flex: 1 1 180px; min-width: 160px; background: rgba(10, 8, 20, 0.6); border-radius: 20px; overflow: hidden; box-shadow: 0 10px 20px rgba(0,0,0,0.5); backdrop-filter: blur(2px); transition: transform 0.2s; }
+        .tier-column:hover { transform: translateY(-5px); }
+        .tier-header { padding: 1rem 0.5rem; display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.2rem; text-transform: uppercase; letter-spacing: 1px; border-bottom: 2px solid rgba(255,255,255,0.1); }
+        .tier-header img { width: 24px; height: 24px; object-fit: contain; filter: drop-shadow(0 2px 2px black); }
+        .tier-1 .tier-header { background: linear-gradient(145deg, #b8860b, #8b6508); color: #fff4c6; }
+        .tier-2 .tier-header { background: linear-gradient(145deg, #a0a0a0, #707070); color: #f0f0f0; }
+        .tier-3 .tier-header { background: linear-gradient(145deg, #b87333, #8b5a2b); color: #ffe0b0; }
+        .tier-4 .tier-header { background: linear-gradient(145deg, #1e3a5f, #0a1a2a); color: #b0e0ff; border-bottom: 2px solid #3a6d8c; }
+        .tier-5 .tier-header { background: linear-gradient(145deg, #2c3e50, #1a2632); color: #d0e0f0; border-bottom: 2px solid #4a5f70; }
+        .player-list { padding: 0.5rem; }
+        .player-row { display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 0.3rem; border-bottom: 1px solid #332b57; transition: background 0.2s; cursor: pointer; border-radius: 12px; margin: 4px 0; }
+        .player-row.ht { background: rgba(120, 80, 160, 0.4); }
+        .player-row.lt { background: rgba(40, 30, 60, 0.6); }
+        .player-row:hover { background: rgba(80, 60, 120, 0.5); }
+        .player-info { display: flex; align-items: center; gap: 8px; overflow: hidden; }
+        .player-avatar-small { width: 36px; height: 36px; border-radius: 50%; border: 2px solid #c29eff; object-fit: cover; image-rendering: pixelated; }
+        .player-name-small { font-weight: 600; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100px; color: #f0e6ff; }
+        body.light-theme .player-name-small { color: #2a1e4a; }
+        .player-chevron { color: #a0d0ff; display: flex; align-items: center; }
+        .player-chevron svg { width: 16px; height: 16px; fill: currentColor; }
+        .empty-message { text-align: center; padding: 2rem; color: #988ac2; font-style: italic; }
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); backdrop-filter: blur(8px);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 1000; opacity: 0; pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: all; }
+        .modal-card {
+            background: #1e193b; border: 4px solid #7f63c9; border-radius: 40px;
+            padding: 2rem 2.5rem; max-width: 550px; width: 90%;
+            box-shadow: 0 30px 40px black, 0 0 40px #a27bff;
+            position: relative; color: white;
+        }
+        body.light-theme .modal-card { background: #f5f0ff; color: #2a1e4a; }
+        .modal-close { position: absolute; top: 20px; right: 25px; font-size: 2rem; cursor: pointer; color: #bba6ff; }
+        .modal-close:hover { color: white; }
+        .modal-skin { display: flex; justify-content: center; margin: -1rem 0 0.5rem 0; }
+        .modal-skin img { width: 150px; height: auto; image-rendering: pixelated; filter: drop-shadow(0 10px 15px black); border-radius: 20px; background: #2a2355; border: 3px solid #9f8ae6; padding: 5px; }
+        .modal-name { font-size: 2.5rem; font-weight: 800; background: linear-gradient(145deg, #f4dcff, #d2adff, #ad85f0); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 0.75rem; padding-right: 30px; text-align: center; }
+        .modal-rank-box { background: linear-gradient(145deg, #ba8eff, #8f5ae6); border-radius: 40px; padding: 0.4rem 1.8rem; border: 2px solid #f3d7ff; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; margin-bottom: 1rem; font-size: 1.2rem; color: white; text-shadow: 0 2px 4px black; box-shadow: 0 4px 0 #543a94; cursor: help; position: relative; }
+        .modal-rank-box img { width: 24px; height: 24px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 2px 2px black); }
+        .modal-rank-box[data-tooltip]:hover::after { content: attr(data-tooltip); position: absolute; bottom: 110%; left: 50%; transform: translateX(-50%); background: #1e193b; color: #f7e8ff; padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; white-space: nowrap; border: 2px solid #c29bff; box-shadow: 0 4px 8px black; z-index: 1000; pointer-events: none; line-height: 1.4; }
+        body.light-theme .modal-rank-box[data-tooltip]:hover::after { background: #f5f0ff; color: #2a1e4a; border-color: #9f8ae6; }
+        .modal-row { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 1.2rem; }
+        .modal-region { background: #2f2860; border-radius: 40px; padding: 0.3rem 1.5rem; border: 2px solid #9f82e6; font-weight: 600; font-size: 1rem; display: inline-flex; align-items: center; gap: 6px; }
+        .modal-namemc { display: inline-flex; align-items: center; gap: 8px; background: #2b2355; border-radius: 40px; padding: 0.3rem 1.5rem; border: 2px solid #a17aff; color: #dbbaff; text-decoration: none; font-weight: 600; font-size: 1rem; transition: 0.2s; }
+        .modal-namemc:hover { background: #3f3380; color: white; border-color: #d9b0ff; }
+        .modal-position { background: #2b2355; border-radius: 40px; padding: 0.8rem 1.5rem; margin: 1.5rem 0; display: flex; align-items: center; justify-content: center; gap: 20px; border: 2px solid #9f8ae6; }
+        .modal-position-label { font-size: 1.1rem; color: #cbb2ff; }
+        .modal-position-number { font-size: 2.2rem; font-weight: 800; background: linear-gradient(145deg, #f4dcff, #d2adff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .modal-points { font-size: 1.1rem; margin-bottom: 1.5rem; color: #bfaaff; text-align: center; }
+        .modal-tiers-title { font-size: 1.2rem; margin-bottom: 0.8rem; color: #dbc3ff; text-align: center; }
+        .modal-tiers-grid { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+        .modal-tier-badge { width: 60px; height: 60px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px; border: 2px solid rgba(255,255,255,0.3); box-shadow: 0 2px 0 #0f0c22; font-weight: 800; font-size: 0.8rem; text-align: center; line-height: 1.2; transition: 0.2s; position: relative; cursor: help; }
+        .modal-tier-badge.retired { filter: grayscale(0.8) brightness(0.7); opacity: 0.8; border-color: #666; }
+        .modal-tier-badge img { width: 24px; height: 24px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 2px 2px black); margin-bottom: 2px; }
+        .modal-tier-badge[data-tooltip]:hover::after { content: attr(data-tooltip); position: absolute; bottom: 110%; left: 50%; transform: translateX(-50%); background: #1e193b; color: #f7e8ff; padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; white-space: nowrap; border: 2px solid #c29bff; box-shadow: 0 4px 8px black; z-index: 1000; pointer-events: none; line-height: 1.4; }
+        body.light-theme .modal-tier-badge[data-tooltip]:hover::after { background: #f5f0ff; color: #2a1e4a; border-color: #9f8ae6; }
+        .modal-tier-badge.tier-HT1 { background: linear-gradient(145deg, #d77aff, #aa40d0); color: white; }
+        .modal-tier-badge.tier-LT1 { background: linear-gradient(145deg, #7f9eff, #4f63cf); color: white; }
+        .modal-tier-badge.tier-HT2 { background: linear-gradient(145deg, #55d0f0, #2a86c0); color: white; }
+        .modal-tier-badge.tier-LT2 { background: linear-gradient(145deg, #62e0b5, #2a9f7a); color: white; }
+        .modal-tier-badge.tier-HT3 { background: linear-gradient(145deg, #f8cf60, #d9a42e); color: #1a142a; }
+        .modal-tier-badge.tier-LT3 { background: linear-gradient(145deg, #ff9a6f, #d7622e); color: white; }
+        .modal-tier-badge.tier-HT4 { background: linear-gradient(145deg, #d2a28c, #ad6f53); color: white; }
+        .modal-tier-badge.tier-LT4 { background: linear-gradient(145deg, #c29fbd, #886a93); color: white; }
+        .modal-tier-badge.tier-HT5 { background: linear-gradient(145deg, #8a7da0, #615274); color: #ede1ff; }
+        .modal-tier-badge.tier-LT5 { background: linear-gradient(145deg, #65607c, #49445b); color: #e0d2ff; }
+        .modal-tier-badge.tier-Unranked { background: #3a355a; color: #b7abd6; }
+        .notification {
+            position: fixed; top: 20px; right: 20px;
+            background: #1e193b; border: 2px solid #7f63c9;
+            border-radius: 40px; padding: 12px 24px;
+            color: white; font-weight: 600;
+            box-shadow: 0 10px 20px black;
+            z-index: 2000; transform: translateX(120%);
+            transition: transform 0.3s ease;
+            display: flex; align-items: center; gap: 10px;
+        }
+        body.light-theme .notification { background: #f5f0ff; color: #2a1e4a; border-color: #9f8ae6; }
+        .notification.show { transform: translateX(0); }
+        .footer { text-align: center; margin-top: 2rem; padding: 1rem; color: #988ac2; font-size: 0.9rem; border-top: 1px solid #332b57; }
+        body.light-theme .footer { color: #4a3a7a; border-top-color: #d4c2ff; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="top-nav">
+        <div class="logo">
+            <img src="rifttiers.png" alt="Rift Tiers" onerror="this.onerror=null; this.outerHTML='<h1 class=\'logo\'>Rift Tiers</h1>';">
+        </div>
+        <div class="nav-row">
+            <div class="nav-links">
+                <a href="#">Home</a>
+                <a href="#" class="active">Rankings</a>
+                <a href="https://discord.gg/U2SyAaQs84" target="_blank" rel="noopener">Discord</a>
+            </div>
+            <div class="login-btn" id="loginBtn"><i class="fas fa-lock"></i> Login</div>
+            <div class="user-info" id="userInfo" style="display: none;">
+                <span id="userDisplayName"></span>
+                <button id="settingsBtn"><i class="fas fa-cog"></i></button>
+                <button id="logoutBtn"><i class="fas fa-sign-out-alt"></i></button>
+            </div>
+            <div class="theme-toggle" id="themeToggle">
+                <i class="fas fa-sun"></i> / <i class="fas fa-moon"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-small" id="loginModal">
+        <div class="close-btn" id="closeLoginModal">&times;</div>
+        <h3>Login</h3>
+        <input type="email" id="loginEmail" placeholder="Email">
+        <input type="password" id="loginPassword" placeholder="Password">
+        <button id="loginSubmit">Login</button>
+    </div>
+
+    <!-- Password change modal -->
+    <div class="modal-small" id="passwordModal">
+        <div class="close-btn" id="closePasswordModal">&times;</div>
+        <h3>Change Password</h3>
+        <input type="password" id="oldPassword" placeholder="Current password">
+        <input type="password" id="newPassword" placeholder="New password">
+        <input type="password" id="confirmPassword" placeholder="Confirm new password">
+        <button id="changePasswordBtn">Update Password</button>
+    </div>
+
+    <!-- Staff edit modal (for admin) -->
+    <div class="modal-small" id="staffEditModal">
+        <div class="close-btn" id="closeStaffEditModal">&times;</div>
+        <h3>Edit Staff</h3>
+        <input type="text" id="editStaffName" placeholder="Name">
+        <input type="email" id="editStaffEmail" placeholder="Email">
+        <input type="password" id="editStaffPassword" placeholder="New password (leave blank to keep)">
+        <div class="permission-checkboxes" id="editPermissionsCheckboxes">
+            <label><input type="checkbox" value="editTiers"> Edit Tiers</label>
+            <label><input type="checkbox" value="manageStaff"> Manage Staff</label>
+            <label><input type="checkbox" value="editPermissions"> Edit Permissions</label>
+        </div>
+        <button id="saveStaffEditBtn">Save Changes</button>
+    </div>
+
+    <div class="search-section">
+        <div class="search-wrapper">
+            <i class="fas fa-search"></i>
+            <input type="text" placeholder="Search player..." id="searchInput">
+            <button id="searchBtn"><i class="fas fa-arrow-right"></i></button>
+        </div>
+    </div>
+
+    <div class="tabs-row" id="tabsRow">
+        <div class="tab active" data-mode="overall"><i class="fas fa-trophy"></i> Overall</div>
+        <div class="tab" data-mode="vanilla"><img src="cpvp.png" onerror="this.style.display='none'"> Vanilla</div>
+        <div class="tab" data-mode="uhc"><img src="uhc.png" onerror="this.style.display='none'"> UHC</div>
+        <div class="tab" data-mode="pot"><img src="pot.png" onerror="this.style.display='none'"> Pot</div>
+        <div class="tab" data-mode="nethop"><img src="nethop.png" onerror="this.style.display='none'"> NethOP</div>
+        <div class="tab" data-mode="smp"><img src="smp.png" onerror="this.style.display='none'"> SMP</div>
+        <div class="tab" data-mode="sword"><img src="sword.png" onerror="this.style.display='none'"> Sword</div>
+        <div class="tab" data-mode="axe"><img src="axe.png" onerror="this.style.display='none'"> Axe</div>
+        <div class="tab" data-mode="mace"><img src="mace.png" onerror="this.style.display='none'"> Mace</div>
+    </div>
+
+    <div class="table-wrapper" id="overallView">
+        <table id="tierTable">
+            <thead><tr><th>#</th><th>Player</th><th>Tiers</th><th>Total</th></tr></thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+
+    <div class="gamemode-view" id="gamemodeView">
+        <div class="tier-columns" id="tierColumns"></div>
+    </div>
+
+    <div class="admin-panel" id="adminPanel">
+        <h2><i class="fas fa-crown"></i> Admin Control</h2>
+        
+        <!-- Account Settings -->
+        <div class="account-settings">
+            <h3><i class="fas fa-user-cog"></i> Account Settings</h3>
+            <button class="action-btn btn-primary" id="openPasswordChange"><i class="fas fa-key"></i> Change My Password</button>
+        </div>
+
+        <!-- Staff Management (only for users with manageStaff permission) -->
+        <div class="admin-section" id="staffManagementSection">
+            <h3><i class="fas fa-users-cog"></i> Staff Management</h3>
+            <div class="staff-grid" id="staffGrid"></div>
+            <div class="add-staff-form">
+                <h4>Add Staff</h4>
+                <div class="form-row">
+                    <input type="text" id="staffName" placeholder="Name">
+                    <input type="email" id="staffEmail" placeholder="Email">
+                    <input type="password" id="staffPassword" placeholder="Password">
+                </div>
+                <div class="permission-checkboxes" id="addPermissionsCheckboxes">
+                    <label><input type="checkbox" value="editTiers"> Edit Tiers</label>
+                    <label><input type="checkbox" value="manageStaff"> Manage Staff</label>
+                    <label><input type="checkbox" value="editPermissions"> Edit Permissions</label>
+                </div>
+                <button class="action-btn btn-success" id="addStaffBtn"><i class="fas fa-user-plus"></i> Add Staff</button>
+            </div>
+        </div>
+
+        <!-- Tier Editor (for users with editTiers permission) -->
+        <div class="admin-section" id="tierEditorSection">
+            <h3><i class="fas fa-edit"></i> Tier Editor</h3>
+            <div class="tier-editor">
+                <div class="form-row">
+                    <select id="playerSelect"><option value="">Select Player</option></select>
+                    <input type="text" id="playerNameInput" placeholder="Or enter new name">
+                    <select id="regionSelect">
+                        <option value="NA">NA</option><option value="EU">EU</option><option value="AS">AS</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <select id="gamemodeSelect">
+                        <option value="vanilla">Vanilla</option><option value="uhc">UHC</option><option value="pot">Pot</option>
+                        <option value="nethop">NethOP</option><option value="smp">SMP</option><option value="sword">Sword</option>
+                        <option value="axe">Axe</option><option value="mace">Mace</option>
+                    </select>
+                    <select id="tierSelect">
+                        <option value="HT1">HT1</option><option value="LT1">LT1</option><option value="HT2">HT2</option>
+                        <option value="LT2">LT2</option><option value="HT3">HT3</option><option value="LT3">LT3</option>
+                        <option value="HT4">HT4</option><option value="LT4">LT4</option><option value="HT5">HT5</option>
+                        <option value="LT5">LT5</option><option value="Unranked">Unranked (remove tier)</option>
+                    </select>
+                    <label class="checkbox-label"><input type="checkbox" id="retiredCheckbox"> Retired</label>
+                </div>
+                <div class="form-row">
+                    <button class="action-btn btn-primary" id="setTierBtn"><i class="fas fa-pen"></i> Set Tier</button>
+                    <button class="action-btn btn-success" id="addPlayerBtn"><i class="fas fa-plus"></i> Add New Player</button>
+                    <button class="action-btn btn-danger" id="deletePlayerBtn"><i class="fas fa-trash"></i> Delete Player</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="playerModal">
+    <div class="modal-card">
+        <div class="modal-close" id="modalClose"><i class="fas fa-times"></i></div>
+        <div class="modal-skin" id="modalSkin"></div>
+        <div class="modal-name" id="modalName"></div>
+        <div style="text-align: center;"><span class="modal-rank-box" id="modalRank"></span></div>
+        <div class="modal-row">
+            <span class="modal-region" id="modalRegion"></span>
+            <a href="#" target="_blank" class="modal-namemc" id="modalNameMC"><i class="fas fa-external-link-alt"></i> NameMC</a>
+        </div>
+        <div class="modal-position">
+            <span class="modal-position-label">Position</span>
+            <span class="modal-position-number" id="modalPosition"></span>
+        </div>
+        <div class="modal-points" id="modalPoints"></div>
+        <div class="modal-tiers-title">Tiers</div>
+        <div class="modal-tiers-grid" id="modalTiers"></div>
+    </div>
+</div>
+
+<div class="notification" id="notification">
+    <i class="fas fa-info-circle"></i>
+    <span id="notificationMessage"></span>
+</div>
+
+<div class="footer">Made by WrittenEssay</div>
+
+<script>
+    (function () {
+        // ---------- Constants ----------
+        const TIER_POINTS = {
+            "HT1":60,"LT1":45,"HT2":30,"LT2":20,"HT3":10,"LT3":6,"HT4":4,"LT4":3,"HT5":2,"LT5":1,"Unranked":0
+        };
+        const DEFAULT_PLAYERS = [
+            {name:"Player1",region:"NA",tiers:{vanilla:{tier:"HT1",retired:false,peak:"HT1"}}},
+            {name:"Player2",region:"EU",tiers:{vanilla:{tier:"HT1",retired:false,peak:"HT1"}}},
+            {name:"Player3",region:"NA",tiers:{vanilla:{tier:"HT1",retired:false,peak:"HT1"}}},
+            {name:"Player4",region:"EU",tiers:{vanilla:{tier:"HT1",retired:false,peak:"HT1"}}},
+            {name:"Player5",region:"EU",tiers:{vanilla:{tier:"HT2",retired:false,peak:"HT2"}}},
+            {name:"Player6",region:"AS",tiers:{vanilla:{tier:"HT2",retired:false,peak:"HT2"}}},
+            {name:"Player7",region:"EU",tiers:{vanilla:{tier:"LT2",retired:false,peak:"LT2"}}},
+            {name:"Player8",region:"NA",tiers:{vanilla:{tier:"HT2",retired:false,peak:"HT2"}}},
+            {name:"Player9",region:"EU",tiers:{vanilla:{tier:"LT2",retired:false,peak:"LT2"}}},
+            {name:"Player10",region:"EU",tiers:{vanilla:{tier:"HT3",retired:false,peak:"HT3"}}},
+            {name:"Player11",region:"NA",tiers:{vanilla:{tier:"HT3",retired:false,peak:"HT3"}}},
+            {name:"Player12",region:"EU",tiers:{vanilla:{tier:"LT3",retired:false,peak:"LT3"}}},
+            {name:"Player13",region:"AS",tiers:{vanilla:{tier:"LT3",retired:false,peak:"LT3"}}},
+            {name:"Player14",region:"AS",tiers:{vanilla:{tier:"HT4",retired:false,peak:"HT4"}}},
+            {name:"Player15",region:"NA",tiers:{vanilla:{tier:"HT4",retired:false,peak:"HT4"}}},
+            {name:"Player16",region:"EU",tiers:{vanilla:{tier:"LT4",retired:false,peak:"LT4"}}},
+            {name:"Player17",region:"EU",tiers:{vanilla:{tier:"HT5",retired:false,peak:"HT5"}}},
+            {name:"Player18",region:"NA",tiers:{vanilla:{tier:"HT5",retired:false,peak:"HT5"}}},
+            {name:"Player19",region:"AS",tiers:{vanilla:{tier:"LT5",retired:false,peak:"LT5"}}},
+            {name:"Player20",region:"EU",tiers:{vanilla:{tier:"LT5",retired:false,peak:"LT5"}}}
+        ];
+        DEFAULT_PLAYERS.forEach(p => {
+            ['uhc','pot','nethop','smp','sword','axe','mace'].forEach(m => p.tiers[m] = {tier:'Unranked',retired:false,peak:'Unranked'});
+        });
+
+        function loadPlayers() {
+            const stored = localStorage.getItem('mctiers_players');
+            if (stored) {
+                try {
+                    let parsed = JSON.parse(stored);
+                    parsed = parsed.map(p => {
+                        if (typeof p.tiers.vanilla === 'string') {
+                            const newTiers = {};
+                            const modes = ['vanilla','uhc','pot','nethop','smp','sword','axe','mace'];
+                            modes.forEach(m => {
+                                const tier = p.tiers[m] || 'Unranked';
+                                newTiers[m] = {tier, retired:false, peak:tier};
+                            });
+                            p.tiers = newTiers;
+                        } else {
+                            const modes = ['vanilla','uhc','pot','nethop','smp','sword','axe','mace'];
+                            modes.forEach(m => {
+                                if (p.tiers[m] && !p.tiers[m].peak) p.tiers[m].peak = p.tiers[m].tier;
+                            });
+                        }
+                        return p;
+                    });
+                    return parsed;
+                } catch (e) { return DEFAULT_PLAYERS; }
+            }
+            return DEFAULT_PLAYERS;
+        }
+        function savePlayers(players) { localStorage.setItem('mctiers_players', JSON.stringify(players)); }
+        function recalcPlayerPoints(player) {
+            let total = 0;
+            const modes = ['vanilla','uhc','pot','nethop','smp','sword','axe','mace'];
+            modes.forEach(m => {
+                const obj = player.tiers[m] || {tier:'Unranked', retired:false, peak:'Unranked'};
+                const pointsFrom = (obj.retired ? obj.tier : obj.peak);
+                total += TIER_POINTS[pointsFrom] || 0;
+            });
+            player.points = total;
+            if (total>=400) player.rank="Combat Grandmaster";
+            else if (total>=250) player.rank="Combat Master";
+            else if (total>=100) player.rank="Combat Ace";
+            else if (total>=50) player.rank="Combat Specialist";
+            else if (total>=20) player.rank="Combat Cadet";
+            else if (total>=10) player.rank="Combat Novice";
+            else if (total>=1) player.rank="Rookie";
+            else player.rank="Unranked";
+            return player;
+        }
+        function isPlayerRanked(p) {
+            return ['vanilla','uhc','pot','nethop','smp','sword','axe','mace'].some(m => (p.tiers[m]?.tier || 'Unranked') !== 'Unranked');
+        }
+
+        const rankIconMap = {
+            "Combat Grandmaster":"combat_grandmaster.png",
+            "Combat Master":"combat_master.png",
+            "Combat Ace":"combat_ace.png",
+            "Combat Specialist":"fa-user-ninja",
+            "Combat Cadet":"fa-user-graduate",
+            "Combat Novice":"fa-user",
+            "Rookie":"fa-seedling"
+        };
+        function getRankRequirement(rank) {
+            switch(rank){
+                case "Combat Grandmaster": return "Combat Grandmaster (400+ points)";
+                case "Combat Master": return "Combat Master (250+ points)";
+                case "Combat Ace": return "Combat Ace (100+ points)";
+                case "Combat Specialist": return "Combat Specialist (50+ points)";
+                case "Combat Cadet": return "Combat Cadet (20+ points)";
+                case "Combat Novice": return "Combat Novice (10+ points)";
+                case "Rookie": return "Rookie (1+ points)";
+                default: return rank;
+            }
+        }
+
+        let players = loadPlayers();
+        players.forEach(p => recalcPlayerPoints(p));
+        savePlayers(players);
+
+        function getSkinUrl(u) { return `https://minotar.net/avatar/${encodeURIComponent(u)}/40`; }
+        function get3dSkinUrl(u) { return `https://visage.surgeplay.com/full/150/${encodeURIComponent(u)}`; }
+        const modeIconMap = {
+            vanilla:'cpvp.png', uhc:'uhc.png', pot:'pot.png', nethop:'nethop.png',
+            smp:'smp.png', sword:'sword.png', axe:'axe.png', mace:'mace.png'
+        };
+
+        // DOM elements
+        const tbody = document.getElementById('tableBody');
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const overallView = document.getElementById('overallView');
+        const gamemodeView = document.getElementById('gamemodeView');
+        const tierColumns = document.getElementById('tierColumns');
+        const tabs = document.querySelectorAll('.tab');
+        const loginBtn = document.getElementById('loginBtn');
+        const loginModal = document.getElementById('loginModal');
+        const closeLoginModal = document.getElementById('closeLoginModal');
+        const loginSubmit = document.getElementById('loginSubmit');
+        const loginEmail = document.getElementById('loginEmail');
+        const loginPassword = document.getElementById('loginPassword');
+        const userInfo = document.getElementById('userInfo');
+        const userDisplayName = document.getElementById('userDisplayName');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const settingsBtn = document.getElementById('settingsBtn');
+        const adminPanel = document.getElementById('adminPanel');
+        const tabsRow = document.getElementById('tabsRow');
+        const passwordModal = document.getElementById('passwordModal');
+        const closePasswordModal = document.getElementById('closePasswordModal');
+        const changePasswordBtn = document.getElementById('changePasswordBtn');
+        const oldPassword = document.getElementById('oldPassword');
+        const newPassword = document.getElementById('newPassword');
+        const confirmPassword = document.getElementById('confirmPassword');
+        const openPasswordChange = document.getElementById('openPasswordChange');
+        const staffEditModal = document.getElementById('staffEditModal');
+        const closeStaffEditModal = document.getElementById('closeStaffEditModal');
+        const editStaffName = document.getElementById('editStaffName');
+        const editStaffEmail = document.getElementById('editStaffEmail');
+        const editStaffPassword = document.getElementById('editStaffPassword');
+        const editPermissionsCheckboxes = document.getElementById('editPermissionsCheckboxes');
+        const saveStaffEditBtn = document.getElementById('saveStaffEditBtn');
+
+        // Tier editor elements
+        const playerSelect = document.getElementById('playerSelect');
+        const playerNameInput = document.getElementById('playerNameInput');
+        const regionSelect = document.getElementById('regionSelect');
+        const gamemodeSelect = document.getElementById('gamemodeSelect');
+        const tierSelect = document.getElementById('tierSelect');
+        const retiredCheckbox = document.getElementById('retiredCheckbox');
+        const setTierBtn = document.getElementById('setTierBtn');
+        const addPlayerBtn = document.getElementById('addPlayerBtn');
+        const deletePlayerBtn = document.getElementById('deletePlayerBtn');
+
+        // Notification
+        const notification = document.getElementById('notification');
+        const notificationMessage = document.getElementById('notificationMessage');
+        let notificationTimeout;
+        function showNotification(msg, duration=3000) {
+            notificationMessage.textContent = msg;
+            notification.classList.add('show');
+            if(notificationTimeout) clearTimeout(notificationTimeout);
+            notificationTimeout = setTimeout(()=>notification.classList.remove('show'), duration);
+        }
+
+        // ---------- LOGIN (plaintext) ----------
+        const OWNER_EMAIL = "rifttiers@owner.com";
+        const OWNER_PASSWORD = "itzrealhim64";
+
+        let staffList = JSON.parse(localStorage.getItem('rift_staff')) || [];
+        let currentUser = null; // { email, isOwner, permissions, name }
+
+        function saveStaff() { localStorage.setItem('rift_staff', JSON.stringify(staffList)); }
+
+        function updateUIForUser() {
+            if (currentUser) {
+                loginBtn.style.display = 'none';
+                userInfo.style.display = 'flex';
+                if (currentUser.isOwner) {
+                    userDisplayName.textContent = 'Owner';
+                } else {
+                    userDisplayName.textContent = currentUser.name || currentUser.email;
+                }
+                const adminTabExists = document.querySelector('.tab[data-mode="admin"]');
+                // Show admin tab if user has any admin permission (editTiers or manageStaff)
+                if (currentUser.isOwner || (currentUser.permissions && (currentUser.permissions.includes('editTiers') || currentUser.permissions.includes('manageStaff')))) {
+                    if (!adminTabExists) {
+                        const adminTab = document.createElement('div');
+                        adminTab.className = 'tab';
+                        adminTab.dataset.mode = 'admin';
+                        adminTab.innerHTML = '<i class="fas fa-crown"></i> Admin';
+                        tabsRow.appendChild(adminTab);
+                        adminTab.addEventListener('click', function() {
+                            tabs.forEach(t => t.classList.remove('active'));
+                            this.classList.add('active');
+                            overallView.style.display = 'none';
+                            gamemodeView.style.display = 'none';
+                            adminPanel.style.display = 'block';
+                            // Show/hide sections based on permissions
+                            document.getElementById('staffManagementSection').style.display = 
+                                (currentUser.isOwner || currentUser.permissions.includes('manageStaff')) ? 'block' : 'none';
+                            document.getElementById('tierEditorSection').style.display = 
+                                (currentUser.isOwner || currentUser.permissions.includes('editTiers')) ? 'block' : 'none';
+                        });
+                    }
+                } else {
+                    if (adminTabExists) adminTabExists.remove();
+                }
+            } else {
+                loginBtn.style.display = 'flex';
+                userInfo.style.display = 'none';
+                const adminTab = document.querySelector('.tab[data-mode="admin"]');
+                if (adminTab) adminTab.remove();
+                adminPanel.style.display = 'none';
+                const activeTab = document.querySelector('.tab.active');
+                if (activeTab && activeTab.dataset.mode === 'admin') {
+                    document.querySelector('.tab[data-mode="overall"]').click();
+                }
+            }
+        }
+
+        loginBtn.addEventListener('click', () => loginModal.classList.add('show'));
+        closeLoginModal.addEventListener('click', () => loginModal.classList.remove('show'));
+
+        loginSubmit.addEventListener('click', () => {
+            const email = loginEmail.value.trim();
+            const pass = loginPassword.value.trim();
+            // Owner
+            if (email === OWNER_EMAIL && pass === OWNER_PASSWORD) {
+                currentUser = { email, isOwner: true, permissions: ['manageStaff','editTiers','editPermissions'] };
+                showNotification('Logged in as Owner');
+                loginModal.classList.remove('show');
+                updateUIForUser();
+                loginEmail.value = ''; loginPassword.value = '';
+                return;
+            }
+            // Staff
+            const staff = staffList.find(s => s.email === email && s.password === pass);
+            if (staff) {
+                currentUser = { email: staff.email, isOwner: false, permissions: staff.permissions || [], name: staff.name };
+                showNotification(`Logged in as ${staff.name}`);
+                loginModal.classList.remove('show');
+                updateUIForUser();
+                loginEmail.value = ''; loginPassword.value = '';
+                return;
+            }
+            showNotification('Invalid credentials', 3000);
+        });
+
+        logoutBtn.addEventListener('click', () => {
+            currentUser = null;
+            showNotification('Logged out');
+            updateUIForUser();
+        });
+
+        // Password change
+        settingsBtn.addEventListener('click', () => {
+            passwordModal.classList.add('show');
+        });
+        openPasswordChange.addEventListener('click', () => {
+            passwordModal.classList.add('show');
+        });
+        closePasswordModal.addEventListener('click', () => passwordModal.classList.remove('show'));
+        changePasswordBtn.addEventListener('click', () => {
+            const old = oldPassword.value;
+            const newPwd = newPassword.value;
+            const confirm = confirmPassword.value;
+            if (!currentUser) return;
+            if (newPwd !== confirm) {
+                showNotification('New passwords do not match', 3000);
+                return;
+            }
+            if (currentUser.isOwner) {
+                // For owner, we just check old password
+                if (old !== OWNER_PASSWORD) {
+                    showNotification('Current password incorrect', 3000);
+                    return;
+                }
+                // In a real app, you'd update the hardcoded owner password (not possible without backend)
+                showNotification('Owner password cannot be changed in demo (would require backend)', 3000);
+                passwordModal.classList.remove('show');
+                oldPassword.value = ''; newPassword.value = ''; confirmPassword.value = '';
+                return;
+            } else {
+                // Staff
+                const staff = staffList.find(s => s.email === currentUser.email);
+                if (!staff) return;
+                if (old !== staff.password) {
+                    showNotification('Current password incorrect', 3000);
+                    return;
+                }
+                staff.password = newPwd;
+                saveStaff();
+                showNotification('Password updated');
+                passwordModal.classList.remove('show');
+                oldPassword.value = ''; newPassword.value = ''; confirmPassword.value = '';
+            }
+        });
+
+        // Admin panel: staff grid rendering
+        function renderStaffGrid() {
+            const grid = document.getElementById('staffGrid');
+            if (!grid) return;
+            let html = '';
+            staffList.forEach((staff, index) => {
+                html += `<div class="staff-card">
+                    <h3>${staff.name}</h3>
+                    <p>${staff.email}</p>
+                    <div class="permissions">${staff.permissions.map(p => `<span class="permission-tag">${p}</span>`).join('')}</div>
+                    <button class="edit-btn" data-index="${index}"><i class="fas fa-edit"></i> Edit</button>
+                    <button data-index="${index}"><i class="fas fa-trash"></i> Remove</button>
+                </div>`;
+            });
+            grid.innerHTML = html;
+            grid.querySelectorAll('button[data-index]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const idx = e.currentTarget.dataset.index;
+                    if (e.currentTarget.classList.contains('edit-btn')) {
+                        // Open edit modal
+                        const staff = staffList[idx];
+                        editStaffName.value = staff.name;
+                        editStaffEmail.value = staff.email;
+                        editStaffPassword.value = '';
+                        // Set checkboxes
+                        const perms = staff.permissions || [];
+                        editPermissionsCheckboxes.querySelectorAll('input').forEach(cb => {
+                            cb.checked = perms.includes(cb.value);
+                        });
+                        staffEditModal.dataset.index = idx;
+                        staffEditModal.classList.add('show');
+                    } else {
+                        if (confirm('Remove this staff member?')) {
+                            staffList.splice(idx, 1);
+                            saveStaff();
+                            renderStaffGrid();
+                        }
+                    }
+                });
+            });
+        }
+
+        closeStaffEditModal.addEventListener('click', () => staffEditModal.classList.remove('show'));
+        saveStaffEditBtn.addEventListener('click', () => {
+            const idx = staffEditModal.dataset.index;
+            if (idx === undefined) return;
+            const staff = staffList[idx];
+            staff.name = editStaffName.value.trim();
+            staff.email = editStaffEmail.value.trim();
+            if (editStaffPassword.value.trim()) {
+                staff.password = editStaffPassword.value.trim();
+            }
+            staff.permissions = Array.from(editPermissionsCheckboxes.querySelectorAll('input:checked')).map(cb => cb.value);
+            saveStaff();
+            renderStaffGrid();
+            staffEditModal.classList.remove('show');
+            showNotification('Staff updated');
+        });
+
+        document.getElementById('addStaffBtn').addEventListener('click', () => {
+            const name = document.getElementById('staffName').value.trim();
+            const email = document.getElementById('staffEmail').value.trim();
+            const pass = document.getElementById('staffPassword').value.trim();
+            const perms = Array.from(document.querySelectorAll('#addPermissionsCheckboxes input:checked')).map(cb => cb.value);
+            if (!name || !email || !pass) {
+                showNotification('Please fill all fields', 3000);
+                return;
+            }
+            staffList.push({ name, email, password: pass, permissions: perms });
+            saveStaff();
+            renderStaffGrid();
+            document.getElementById('staffName').value = '';
+            document.getElementById('staffEmail').value = '';
+            document.getElementById('staffPassword').value = '';
+            document.querySelectorAll('#addPermissionsCheckboxes input').forEach(cb => cb.checked = false);
+            showNotification('Staff added');
+        });
+
+        // Tier editor functions
+        function updatePlayerSelect() {
+            playerSelect.innerHTML = '<option value="">Select Player</option>';
+            players.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.name;
+                opt.textContent = p.name;
+                playerSelect.appendChild(opt);
+            });
+        }
+        updatePlayerSelect();
+
+        playerSelect.addEventListener('change', () => {
+            const name = playerSelect.value;
+            if (name) {
+                playerNameInput.value = name;
+                const player = players.find(p => p.name === name);
+                if (player) regionSelect.value = player.region;
+            }
+        });
+
+        setTierBtn.addEventListener('click', () => {
+            if (!currentUser || (!currentUser.isOwner && !currentUser.permissions.includes('editTiers'))) {
+                showNotification('You do not have permission to edit tiers', 3000);
+                return;
+            }
+            const name = playerNameInput.value.trim() || playerSelect.value;
+            if (!name) { showNotification('Select or enter a player name'); return; }
+            const gamemode = gamemodeSelect.value;
+            const newTier = tierSelect.value;
+            const retired = retiredCheckbox.checked;
+            const region = regionSelect.value;
+
+            let player = players.find(p => p.name.toLowerCase() === name.toLowerCase());
+            if (!player) {
+                player = { name, region, rank: "Custom", points: 0, tiers: {} };
+                const modes = ['vanilla','uhc','pot','nethop','smp','sword','axe','mace'];
+                modes.forEach(m => { player.tiers[m] = { tier: 'Unranked', retired: false, peak: 'Unranked' }; });
+                players.push(player);
+            }
+            if (newTier === 'Unranked') {
+                player.tiers[gamemode] = { tier: 'Unranked', retired: false, peak: 'Unranked' };
+            } else {
+                const current = player.tiers[gamemode] || { tier: 'Unranked', peak: 'Unranked' };
+                const currentPeak = current.peak;
+                const newPoints = TIER_POINTS[newTier];
+                const peakPoints = TIER_POINTS[currentPeak] || 0;
+                const newPeak = (newPoints > peakPoints) ? newTier : currentPeak;
+                player.tiers[gamemode] = { tier: newTier, retired, peak: newPeak };
+            }
+            player.region = region;
+            recalcPlayerPoints(player);
+            savePlayers(players);
+            const currentMode = document.querySelector('.tab.active').dataset.mode;
+            if (currentMode === 'overall') renderOverall(searchInput.value);
+            else if (currentMode === 'admin') { /* do nothing */ }
+            else renderGamemode(currentMode);
+            updatePlayerSelect();
+            showNotification('Tier updated');
+        });
+
+        addPlayerBtn.addEventListener('click', () => {
+            if (!currentUser || (!currentUser.isOwner && !currentUser.permissions.includes('editTiers'))) {
+                showNotification('You do not have permission to add players', 3000);
+                return;
+            }
+            const name = playerNameInput.value.trim();
+            if (!name) { showNotification('Enter a new player name'); return; }
+            if (players.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+                showNotification('Player already exists. Use Set Tier to modify.');
+                return;
+            }
+            const region = regionSelect.value;
+            const newTiers = {};
+            const modes = ['vanilla','uhc','pot','nethop','smp','sword','axe','mace'];
+            modes.forEach(m => { newTiers[m] = { tier: 'Unranked', retired: false, peak: 'Unranked' }; });
+            const newPlayer = { name, region, rank: "Custom", points: 0, tiers: newTiers };
+            players.push(newPlayer);
+            recalcPlayerPoints(newPlayer);
+            savePlayers(players);
+            const currentMode = document.querySelector('.tab.active').dataset.mode;
+            if (currentMode === 'overall') renderOverall(searchInput.value);
+            else if (currentMode === 'admin') { /* nothing */ }
+            else renderGamemode(currentMode);
+            updatePlayerSelect();
+            playerNameInput.value = '';
+            showNotification('Player added');
+        });
+
+        deletePlayerBtn.addEventListener('click', () => {
+            if (!currentUser || (!currentUser.isOwner && !currentUser.permissions.includes('editTiers'))) {
+                showNotification('You do not have permission to delete players', 3000);
+                return;
+            }
+            const name = playerNameInput.value.trim() || playerSelect.value;
+            if (!name) { showNotification('Select a player to delete'); return; }
+            const index = players.findIndex(p => p.name.toLowerCase() === name.toLowerCase());
+            if (index !== -1) {
+                players.splice(index, 1);
+                savePlayers(players);
+                const currentMode = document.querySelector('.tab.active').dataset.mode;
+                if (currentMode === 'overall') renderOverall(searchInput.value);
+                else if (currentMode === 'admin') { /* nothing */ }
+                else renderGamemode(currentMode);
+                updatePlayerSelect();
+                playerNameInput.value = '';
+                showNotification('Player deleted');
+            } else {
+                showNotification('Player not found');
+            }
+        });
+
+        // Tab switching
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                tabs.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                const mode = this.dataset.mode;
+                if (mode === 'overall') {
+                    overallView.style.display = 'block';
+                    gamemodeView.style.display = 'none';
+                    adminPanel.style.display = 'none';
+                    renderOverall(searchInput.value);
+                } else if (mode === 'admin') {
+                    overallView.style.display = 'none';
+                    gamemodeView.style.display = 'none';
+                    adminPanel.style.display = 'block';
+                    renderStaffGrid();
+                    // Show/hide sections based on permissions
+                    document.getElementById('staffManagementSection').style.display = 
+                        (currentUser && (currentUser.isOwner || currentUser.permissions.includes('manageStaff'))) ? 'block' : 'none';
+                    document.getElementById('tierEditorSection').style.display = 
+                        (currentUser && (currentUser.isOwner || currentUser.permissions.includes('editTiers'))) ? 'block' : 'none';
+                } else {
+                    overallView.style.display = 'none';
+                    gamemodeView.style.display = 'block';
+                    adminPanel.style.display = 'none';
+                    renderGamemode(mode);
+                    const modeName = this.textContent.trim().replace(/[^\w\s]/g, '');
+                    showNotification(`Showing ${modeName} rankings`, 2000);
+                }
+            });
+        });
+
+        // Search with Enter
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const query = searchInput.value.trim().toLowerCase();
+                if (!query) return;
+                const player = players.find(p => p.name.toLowerCase() === query);
+                if (player) openModal(player.name);
+                else showNotification('Player not found', 2000);
+            }
+        });
+        searchBtn.addEventListener('click', () => {
+            const query = searchInput.value.trim().toLowerCase();
+            if (!query) return;
+            const player = players.find(p => p.name.toLowerCase() === query);
+            if (player) openModal(player.name);
+            else showNotification('Player not found', 2000);
+        });
+
+        function computeRanks(arr) {
+            const sorted = [...arr].sort((a,b) => b.points - a.points);
+            let rank=1, i=0;
+            while(i<sorted.length){
+                const current = sorted[i].points;
+                let j=i;
+                while(j<sorted.length && sorted[j].points===current) j++;
+                for(let k=i; k<j; k++) sorted[k].displayRank = rank;
+                rank += j-i;
+                i=j;
+            }
+        }
+
+        function renderOverall(filter='') {
+            const ranked = players.filter(isPlayerRanked);
+            computeRanks(ranked);
+            const filtered = ranked.filter(p => p.name.toLowerCase().includes(filter.toLowerCase())).sort((a,b)=>b.points-a.points);
+            let html = '';
+            filtered.forEach(p => {
+                const t = p.tiers;
+                const modes = ['vanilla','uhc','pot','nethop','smp','sword','axe','mace'];
+                const tierList = modes.map(m => {
+                    const obj = t[m] || {tier:'Unranked', retired:false, peak:'Unranked'};
+                    const effectivePoints = (obj.retired ? TIER_POINTS[obj.tier] : TIER_POINTS[obj.peak]) || 0;
+                    return { mode:m, tier:obj.tier, retired:obj.retired, peak:obj.peak, effectivePoints };
+                }).sort((a,b)=>{
+                    if(a.retired !== b.retired) return a.retired ? 1 : -1;
+                    return b.effectivePoints - a.effectivePoints;
+                });
+                const circles = tierList.map(item => {
+                    const icon = modeIconMap[item.mode];
+                    const display = item.tier === 'Unranked' ? '-' : item.tier;
+                    const retiredClass = item.retired ? 'retired' : '';
+                    let tooltip = '';
+                    if (item.retired) tooltip = `Retired ${item.tier} · ${TIER_POINTS[item.tier]} pts`;
+                    else if (item.tier !== item.peak && item.peak !== 'Unranked') tooltip = `Peak: ${item.peak} (${TIER_POINTS[item.peak]} pts) · Current: ${item.tier}`;
+                    else tooltip = `${item.tier} · ${TIER_POINTS[item.tier]} pts`;
+                    return `<span class="tier-cell tier-${item.tier} ${retiredClass}" data-tooltip="${tooltip}"><img src="${icon}" alt="${item.mode}" onerror="this.style.display='none'"> ${display}</span>`;
+                }).join('');
+                const rankIcon = rankIconMap[p.rank] || '';
+                let rankIconHtml = '';
+                if (rankIcon) {
+                    if (rankIcon.startsWith('fa-')) rankIconHtml = `<i class="fas ${rankIcon} rank-fa-icon"></i>`;
+                    else rankIconHtml = `<img src="${rankIcon}" class="rank-icon" onerror="this.style.display='none'">`;
+                }
+                let rankClass = '';
+                if (p.displayRank === 1) rankClass = 'rank-1';
+                else if (p.displayRank === 2) rankClass = 'rank-2';
+                else if (p.displayRank === 3) rankClass = 'rank-3';
+                let medal = '';
+                if (p.displayRank === 1) medal = '<i class="fas fa-crown"></i>';
+                else if (p.displayRank === 2) medal = '<i class="fas fa-medal"></i>';
+                else if (p.displayRank === 3) medal = '<i class="fas fa-medal"></i>';
+                const rankTooltip = getRankRequirement(p.rank);
+                html += `<tr>
+                    <td><span class="rank-position ${rankClass}">${medal} #${p.displayRank}</span></td>
+                    <td><div style="display:flex; flex-direction:column; gap:4px;"><div class="player-cell"><img class="skin-avatar" src="${getSkinUrl(p.name)}" alt="skin" onerror="this.onerror=null; this.src='https://minotar.net/avatar/Steve/40';"><span class="player-name" data-player="${p.name}">${p.name}</span></div><div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;"><span class="region-badge"><i class="fas fa-map-marker-alt"></i> ${p.region}</span><span class="rank-info" data-tooltip="${rankTooltip}">${rankIconHtml} ${p.rank} (${p.points} pts)</span></div></div></td>
+                    <td><div class="tier-row">${circles}</div></td>
+                    <td><span class="total-points">${p.points}</span></td>
+                </tr>`;
+            });
+            tbody.innerHTML = html;
+        }
+
+        function renderGamemode(mode) {
+            const relevant = players.filter(p => (p.tiers[mode]?.tier || 'Unranked') !== 'Unranked');
+            const groups = {1:{HT:[],LT:[]},2:{HT:[],LT:[]},3:{HT:[],LT:[]},4:{HT:[],LT:[]},5:{HT:[],LT:[]}};
+            relevant.forEach(p => {
+                const tierStr = p.tiers[mode].tier;
+                const match = tierStr.match(/^(HT|LT)(\d)$/);
+                if (!match) return;
+                const type = match[1], num = parseInt(match[2]);
+                if (num>=1 && num<=5) groups[num][type].push(p);
+            });
+            const tierClasses = ['tier-1','tier-2','tier-3','tier-4','tier-5'];
+            const tierNames = ['Tier 1','Tier 2','Tier 3','Tier 4','Tier 5'];
+            let html = '';
+            for (let i=1; i<=5; i++) {
+                const ht = groups[i].HT, lt = groups[i].LT;
+                html += `<div class="tier-column ${tierClasses[i-1]}"><div class="tier-header"><img src="${modeIconMap[mode]}" onerror="this.style.display='none'"> ${tierNames[i-1]}</div><div class="player-list">`;
+                const all = [...ht, ...lt];
+                if (all.length===0) html += `<div class="empty-message">—</div>`;
+                else {
+                    all.forEach(p => {
+                        const type = p.tiers[mode].tier.startsWith('HT') ? 'ht' : 'lt';
+                        const chev = type==='ht' 
+                            ? '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-chevron-double-up" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M7.646 2.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1-.708.708L8 3.707 2.354 9.354a.5.5 0 1 1-.708-.708z"/><path fill-rule="evenodd" d="M7.646 6.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1-.708.708L8 7.707l-5.646 5.647a.5.5 0 0 1-.708-.708z"/></svg>'
+                            : '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-chevron-up" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M7.646 4.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1-.708.708L8 5.707l-5.646 5.647a.5.5 0 0 1-.708-.708z"/></svg>';
+                        html += `<div class="player-row ${type}" data-player="${p.name}"><div class="player-info"><img class="player-avatar-small" src="${getSkinUrl(p.name)}" alt="${p.name}" onerror="this.onerror=null; this.src='https://minotar.net/avatar/Steve/40';"><span class="player-name-small">${p.name}</span></div><span class="player-chevron">${chev}</span></div>`;
+                    });
+                }
+                html += `</div></div>`;
+            }
+            tierColumns.innerHTML = html;
+        }
+
+        // Modal
+        const modalOverlay = document.getElementById('playerModal');
+        const modalClose = document.getElementById('modalClose');
+        const modalSkin = document.getElementById('modalSkin');
+        const modalName = document.getElementById('modalName');
+        const modalRank = document.getElementById('modalRank');
+        const modalRegion = document.getElementById('modalRegion');
+        const modalNameMC = document.getElementById('modalNameMC');
+        const modalPosition = document.getElementById('modalPosition');
+        const modalPoints = document.getElementById('modalPoints');
+        const modalTiers = document.getElementById('modalTiers');
+
+        function openModal(playerName) {
+            const player = players.find(p => p.name === playerName);
+            if (!player) return;
+            const ranked = players.filter(isPlayerRanked);
+            computeRanks(ranked);
+            modalSkin.innerHTML = `<img src="${get3dSkinUrl(player.name)}" alt="skin" onerror="this.onerror=null; this.src='https://visage.surgeplay.com/full/150/Steve';">`;
+            modalName.textContent = player.name;
+            const rankIcon = rankIconMap[player.rank] || '';
+            let rankIconHtml = '';
+            if (rankIcon) {
+                if (rankIcon.startsWith('fa-')) rankIconHtml = `<i class="fas ${rankIcon} rank-fa-icon"></i>`;
+                else rankIconHtml = `<img src="${rankIcon}" onerror="this.style.display='none'">`;
+            }
+            const rankTooltip = getRankRequirement(player.rank);
+            modalRank.innerHTML = rankIconHtml + ' ' + player.rank;
+            modalRank.setAttribute('data-tooltip', rankTooltip);
+            modalRegion.innerHTML = `<i class="fas fa-map-marker-alt"></i> ${player.region}`;
+            modalNameMC.href = `https://namemc.com/profile/${encodeURIComponent(player.name)}`;
+            modalPosition.textContent = `#${player.displayRank}`;
+            modalPoints.textContent = `Overall (${player.points} points)`;
+            const modes = ['vanilla','uhc','pot','nethop','smp','sword','axe','mace'];
+            const tierList = modes.map(m => {
+                const obj = player.tiers[m] || {tier:'Unranked', retired:false, peak:'Unranked'};
+                const eff = (obj.retired ? TIER_POINTS[obj.tier] : TIER_POINTS[obj.peak]) || 0;
+                return { mode:m, tier:obj.tier, retired:obj.retired, peak:obj.peak, eff };
+            }).sort((a,b)=>{
+                if(a.retired !== b.retired) return a.retired ? 1 : -1;
+                return b.eff - a.eff;
+            });
+            const tHtml = tierList.map(item => {
+                const icon = modeIconMap[item.mode];
+                const display = item.tier === 'Unranked' ? '-' : item.tier;
+                const retiredClass = item.retired ? 'retired' : '';
+                let tip = '';
+                if (item.retired) tip = `Retired ${item.tier} · ${TIER_POINTS[item.tier]} pts`;
+                else if (item.tier !== item.peak && item.peak !== 'Unranked') tip = `Peak: ${item.peak} (${TIER_POINTS[item.peak]} pts) · Current: ${item.tier}`;
+                else tip = `${item.tier} · ${TIER_POINTS[item.tier]} pts`;
+                return `<span class="modal-tier-badge tier-${item.tier} ${retiredClass}" data-tooltip="${tip}"><img src="${icon}" alt="${item.mode}" onerror="this.style.display='none'"> ${display}</span>`;
+            }).join('');
+            modalTiers.innerHTML = tHtml;
+            modalOverlay.classList.add('active');
+        }
+
+        function closeModal() { modalOverlay.classList.remove('active'); }
+        document.addEventListener('click', (e) => {
+            const row = e.target.closest('[data-player]');
+            if (row) openModal(row.getAttribute('data-player'));
+        });
+        modalClose.addEventListener('click', closeModal);
+        modalOverlay.addEventListener('click', (e) => { if (e.target === modalOverlay) closeModal(); });
+
+        // Theme toggle
+        const themeToggle = document.getElementById('themeToggle');
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('light-theme');
+            showNotification(document.body.classList.contains('light-theme') ? 'Light theme enabled' : 'Dark theme enabled', 2000);
+        });
+
+        // Initial render
+        renderOverall('');
+        updateUIForUser();
+    })();
+</script>
+</body>
+</html>
